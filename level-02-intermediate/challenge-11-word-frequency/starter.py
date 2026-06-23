@@ -24,7 +24,12 @@ def count_words(text):
                     counts[word] = counts.get(word, 0) + 1
         Step 4: Return the counts dictionary
     """
-    pass
+    words = text.lower().split()
+    counts = {}
+    for word in words:
+        counts[word] = counts.get(word, 0) + 1
+    return counts
+
 
 
 def most_common_word(text):
@@ -46,7 +51,11 @@ def most_common_word(text):
         max(counts, key=counts.get)
         This returns the key (word) with the highest value (count).
     """
-    pass
+    counts = count_words(text)
+    if not counts:
+        return None
+    return max(counts, key=counts.get)
+
 
 
 def unique_words(text):
@@ -70,4 +79,5 @@ def unique_words(text):
         Step 2: Remove duplicates using set(): set(words)
         Step 3: Sort the result: sorted(...)
     """
-    pass
+    words = text.lower().split()
+    return sorted(set(words))
