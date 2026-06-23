@@ -13,7 +13,7 @@ def generate_secret_number(min_val, max_val):
     Hint: Use random.randint(min_val, max_val)
           randint is "inclusive" — both min and max can be returned.
     """
-    pass
+    return random.randint(min_val, max_val)
 
 
 def check_guess(secret, guess):
@@ -33,7 +33,12 @@ def check_guess(secret, guess):
 
     Hint: Use if/elif/else comparing guess to secret.
     """
-    pass
+    if guess < secret:
+        return "too_low"
+    elif guess > secret:
+        return "too_high"
+    else:
+        return "correct"
 
 
 def play_round(secret, guess, attempts):
@@ -59,7 +64,13 @@ def play_round(secret, guess, attempts):
 
     Hint: Use check_guess(secret, guess) to get the result, then build the dict.
     """
-    pass
+    result = check_guess(secret, guess)
+    return {
+        "guess": guess,
+        "result": result,
+        "attempts": attempts,
+        "game_over": result == "correct"
+    }
 
 
 def calculate_score(attempts, max_attempts):
@@ -84,4 +95,13 @@ def calculate_score(attempts, max_attempts):
 
     You can use any formula that gives 100 for attempts=1 and 0 for attempts=max_attempts.
     """
-    pass
+    if attempts <= 1:
+        return 100
+
+    if attempts >= max_attempts:
+        return 0
+
+    remaining = max_attempts - attempts
+    score = int((remaining * 100) / (max_attempts - 1))
+
+    return max(score, 0)
