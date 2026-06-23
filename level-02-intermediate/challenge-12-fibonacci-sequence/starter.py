@@ -25,7 +25,7 @@ def fibonacci(n):
         This is Python's way to swap and update both variables at once.
         Right side is evaluated first, THEN assigned.
     """
-    pass
+    return 0 if n == 0 else 1 if n == 1 else fibonacci (n-1) + fibonacci(n-2)
 
 
 def fibonacci_sequence(count):
@@ -47,4 +47,13 @@ def fibonacci_sequence(count):
 
         Or use a loop with a, b = 0, 1 and append each value.
     """
-    pass
+    if count == 0:
+        return []
+    elif count ==1:
+        return [0]
+    sequence = [0, 1]
+    while len(sequence) < count:
+        next_value = sequence [-1] + sequence[-2]
+        sequence.append(next_value)
+    return sequence[:count]
+    
