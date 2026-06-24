@@ -32,7 +32,17 @@ def make_get_request(url, params=None):
         except (urllib.error.HTTPError, urllib.error.URLError):
             return None
     """
-    pass
+    if params:
+        query_string = urllib.parse.urlencode(params)
+        url = f"{url}?{query_string}"
+
+    try:
+        with urllib.request.urlopen(url) as response:
+            body = response.read().decode("utf-8")
+            return json.loads(body)
+
+    except (urllib.error.HTTPError, urllib.error.URLError):
+        return None
 
 
 def make_post_request(url, data):
@@ -56,7 +66,23 @@ def make_post_request(url, data):
         except (urllib.error.HTTPError, urllib.error.URLError):
             return None
     """
-    pass
+    body = json.dumps(data).encode("utf-8")
+    headers = {"Content-Type": "application/json"}
+
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers=headers,
+        method="POST"
+    )
+
+    try:
+        with urllib.request.urlopen(req) as response:
+            body = response.read().decode("utf-8")
+            return json.loads(body)
+
+    except (urllib.error.HTTPError, urllib.error.URLError):
+        return None
 
 
 class APIClient:
@@ -95,7 +121,7 @@ class APIClient:
         Example:
             client.set_header("Authorization", "Bearer token123")
         """
-        pass
+        self.headers[key] = value
 
     def get(self, endpoint, params=None):
         """
@@ -107,7 +133,8 @@ class APIClient:
             client = APIClient("https://httpbin.org")
             data = client.get("/get")
         """
-        pass
+        url = self.base_url + endpoint
+        return make_get_request(url, params)
 
     def post(self, endpoint, data):
         """
@@ -119,4 +146,8 @@ class APIClient:
             client = APIClient("https://httpbin.org")
             response = client.post("/post", {"key": "value"})
         """
-        pass
+        url = self.base_url + endpoint
+        return make_post_request(url, data)
+
+
+
