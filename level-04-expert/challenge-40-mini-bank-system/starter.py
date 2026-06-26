@@ -60,7 +60,10 @@ class Account:
             self._balance = float(balance)
             self._history = []
         """
-        pass
+        self.account_id = str(uuid.uuid4())[:8]
+        self.owner = owner
+        self._balance = float(balance)
+        self._history = []
 
     def deposit(self, amount):
         """
@@ -74,7 +77,12 @@ class Account:
             account.deposit(500)   → balance becomes 500.0
             account.deposit(-10)   → raises InvalidAmountError
         """
-        pass
+        if amount <= 0:
+         raise InvalidAmountError
+
+        self._balance += amount
+        self._record("deposit", amount)
+        return self._balance
 
     def withdraw(self, amount):
         """
@@ -85,21 +93,29 @@ class Account:
         Record transaction in history.
         Return new balance.
         """
-        pass
+        if amount <= 0:
+         raise InvalidAmountError
+
+        if amount > self._balance:
+         raise InsufficientFundsError
+
+        self._balance -= amount
+        self._record("withdrawal", amount)
+        return self._balance
 
     def get_balance(self):
         """
         TODO:
         Return current balance.
         """
-        pass
+        return self._balance
 
     def get_history(self):
         """
         TODO:
         Return the transaction history list.
         """
-        pass
+        return self._history
 
     def _record(self, transaction_type, amount):
         """
@@ -107,7 +123,11 @@ class Account:
         Append a transaction dict to self._history.
         Format: {"type": transaction_type, "amount": amount, "balance_after": self._balance}
         """
-        pass
+        self._history.append({
+    "type": transaction_type,
+    "amount": amount,
+    "balance_after": self._balance
+})
 
     def __str__(self):
         """
@@ -115,7 +135,7 @@ class Account:
         Return a string like:
         "Account(id='abc12345', owner='Alice', balance=500.00)"
         """
-        pass
+        return f"Account(id='{self.account_id}', owner='{self.owner}', balance={self._balance:.2f})"
 
 
 # ─────────────────────────────────────────
@@ -146,7 +166,8 @@ class SavingsAccount(Account):
         TODO:
         Call super().__init__(owner, balance) then store interest_rate.
         """
-        pass
+        super().__init__(owner, balance)
+        self.interest_rate = interest_rate
 
     def apply_interest(self):
         """
@@ -160,7 +181,10 @@ class SavingsAccount(Account):
         self._record("interest", interest_earned)
         return self._balance
         """
-        pass
+        interest_earned = self._balance * self.interest_rate
+        self._balance += interest_earned
+        self._record("interest", interest_earned)
+        return self._balance
 
 
 # ─────────────────────────────────────────
@@ -191,7 +215,8 @@ class CheckingAccount(Account):
         TODO:
         Call super().__init__(owner, balance) then store overdraft_limit.
         """
-        pass
+        super().__init__(owner, balance)
+        self.overdraft_limit = overdraft_limit
 
     def withdraw(self, amount):
         """
@@ -204,7 +229,15 @@ class CheckingAccount(Account):
 
         Check: if amount > self._balance + self.overdraft_limit: raise InsufficientFundsError
         """
-        pass
+        if amount <= 0:
+         raise InvalidAmountError
+
+        if amount > self._balance + self.overdraft_limit:
+         raise InsufficientFundsError
+
+        self._balance -= amount
+        self._record("withdrawal", amount)
+        return self._balance
 
 
 # ─────────────────────────────────────────
@@ -225,7 +258,7 @@ class Bank:
         TODO:
         Initialize with empty accounts dict.
         """
-        pass
+        self._accounts = {}
 
     def create_account(self, owner, account_type="checking", **kwargs):
         """
@@ -244,7 +277,13 @@ class Bank:
             self._accounts[account.account_id] = account
             return account
         """
-        pass
+        if account_type == "savings":
+         account = SavingsAccount(owner, **kwargs)
+        else:
+         account = CheckingAccount(owner, **kwargs)
+
+        self._accounts[account.account_id] = account
+        return account
 
     def get_account(self, account_id):
         """
@@ -252,21 +291,26 @@ class Bank:
         Return the Account object for account_id.
         Raise AccountNotFoundError if not found.
         """
-        pass
+        if account_id not in self._accounts:
+         raise AccountNotFoundError
+
+        return self._accounts[account_id]
 
     def deposit(self, account_id, amount):
         """
         TODO:
         Deposit into account. Return new balance.
         """
-        pass
+        account = self.get_account(account_id)
+        return account.deposit(amount)
 
     def withdraw(self, account_id, amount):
         """
         TODO:
         Withdraw from account. Return new balance.
         """
-        pass
+        account = self.get_account(account_id)
+        return account.withdraw(amount)
 
     def transfer(self, from_id, to_id, amount):
         """
@@ -282,18 +326,25 @@ class Bank:
             to_acc.deposit(amount)      ← only runs if withdraw succeeded
             return True
         """
-        pass
+        from_acc = self.get_account(from_id)
+        to_acc = self.get_account(to_id)
+
+        from_acc.withdraw(amount)
+        to_acc.deposit(amount)
+
+        return True
 
     def get_balance(self, account_id):
         """
         TODO:
         Return balance for account_id.
         """
-        pass
+        account = self.get_account(account_id)
+        return account.get_balance()
 
     def total_assets(self):
         """
         TODO:
         Return sum of all account balances.
         """
-        pass
+        return sum(account.get_balance() for account in self._accounts.values())
